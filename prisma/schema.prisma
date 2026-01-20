@@ -1,0 +1,92 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String?
+  createdAt    DateTime       @default(now())
+  frictionLogs FrictionLog[]
+  clusterRuns  ClusterRun[]
+  interventions Intervention[]
+  dailyStats   DailyStats[]
+}
+
+model FrictionLog {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id])
+  createdAt        DateTime @default(now())
+  intent           String
+  blocker          String
+  energy           Int
+  timeAvailableMin Int
+  contextTags      String?
+
+  @@index([userId, createdAt])
+  @@index([userId, intent])
+}
+
+model ClusterRun {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id])
+  createdAt          DateTime @default(now())
+  windowStart        DateTime
+  windowEnd          DateTime
+  model              String
+  clustersJson       Json
+  dominantClusterKey String
+
+  @@index([userId, createdAt])
+  @@index([userId, windowStart, windowEnd])
+}
+
+enum InterventionStatus {
+  PENDING
+  DONE
+  SKIPPED
+}
+
+enum InterventionSource {
+  AI
+  MOCK
+}
+
+model Intervention {
+  id          String             @id @default(cuid())
+  userId      String
+  user        User               @relation(fields: [userId], references: [id])
+  createdAt   DateTime           @default(now())
+  clusterKey  String
+  title       String
+  instruction String
+  whyJson     Json
+  status      InterventionStatus @default(PENDING)
+  completedAt DateTime?
+  source      InterventionSource
+
+  @@index([userId, status, createdAt])
+  @@index([userId, clusterKey])
+}
+
+model DailyStats {
+  id                   String   @id @default(cuid())
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id])
+  date                 String
+  momentumScore        Int
+  streakCount          Int
+  interventionsDone    Int
+  interventionsSkipped Int
+  dominantClusterKey   String?
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}

@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 44 33% 97%;
+    --foreground: 222 31% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 31% 12%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 222 12% 40%;
+    --border: 210 30% 90%;
+    --accent: 182 70% 42%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 182 70% 42%;
+    --shadow: 222 18% 20%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans), system-ui, sans-serif;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-white/70 backdrop-blur-xl border border-white/60 shadow-[0_20px_80px_-50px_rgba(15,23,42,0.45)];
+  }
+
+  .mirror-border {
+    @apply relative overflow-hidden;
+  }
+
+  .mirror-border::before {
+    content: "";
+    @apply absolute inset-0 rounded-[inherit];
+    background: linear-gradient(135deg, rgba(34,197,197,0.35), rgba(255,255,255,0.1), rgba(245,158,11,0.15));
+    opacity: 0.75;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .mirror-border::after {
+    content: "";
+    @apply absolute -top-24 -right-24 h-48 w-48 rounded-full;
+    background: radial-gradient(circle, rgba(255,255,255,0.7), transparent 70%);
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glass-card {
+    @apply glass-panel rounded-2xl;
+  }
+
+  .subtle-grid {
+    background-image:
+      linear-gradient(rgba(148,163,184,0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.12) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+}
